@@ -111,8 +111,9 @@ function renderUI (dataToRender = transactions) {
             <span class="tracker-transaction-item__amount tracker-transaction-item__amount--${modifierClass}" data-testid="transactionItemAmount">
                 ${isIncome ? '+' : '-'}${RupiahFormatter.format(trx.amount)} </span>
 
-            <button onclick="editTransaction(${trx.id})" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditTypeButton">Edit</button>
-            <button onclick="deleteTransaction(${trx.id})" class="tracker-transaction-item__btn btn-delete" data-testid="transactionItemDeleteButton">Hapus</button>
+            <button onclick="editTransaction('${trx.id}')" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditItemButton">Edit</button>
+            <button onclick="editTypeTransaction('${trx.id}')" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditTypeButton">Ubah Tipe</button>
+            <button onclick="deleteTransaction('${trx.id}')" class="tracker-transaction-item__btn btn-delete" data-testid="transactionItemDeleteButton">Hapus</button>
 
         </div>
     `;
@@ -221,7 +222,6 @@ function searchItem() {
 }
 
 
-
 /**
  * ========================================================
  * Kriteria 2: Mengelola Penyimpanan Data (Web Storage API)
@@ -241,8 +241,6 @@ function deleteTransaction(targetId) {
     document.dispatchEvent(transactionUpdatedEvent);
 }
 
-
-
 /**
  * TODO [Skilled]:
  * Tombol "Edit" berfungsi: saat ditekan, formulir (#transactionForm) secara otomatis terisi dengan data transaksi yang dipilih.
@@ -251,11 +249,18 @@ function deleteTransaction(targetId) {
  */
 
 
-function editTransaction(targetId) {
+function editTypeTransaction(targetId) {
     const transaction = transactions.find(trx => trx.id === targetId);
     if (!transaction) return;
 
+    transaction.type = transaction.type === "income" ? "expense" : "income";
+    localStorage.setItem('transaction', JSON.stringify(transactions));
+    document.dispatchEvent(transactionUpdatedEvent);
+}
 
+function editTransaction(targetId) {
+    const transaction = transactions.find(trx => trx.id === targetId);
+    if (!transaction) return;
     
     title.value = transaction.title;
     amount.value = transaction.amount;
@@ -309,5 +314,3 @@ document.addEventListener('transaction:updated', function(e) {
  * Pastikan fitur pencarian berjalan dengan baik di semua kondisi:
  *  - Saat kolom pencarian dikosongkan, tampilkan kembali seluruh daftar transaksi
  */
-
-    // renderUI();
