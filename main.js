@@ -111,8 +111,8 @@ function renderUI (dataToRender = transactions) {
             <span class="tracker-transaction-item__amount tracker-transaction-item__amount--${modifierClass}" data-testid="transactionItemAmount">
                 ${isIncome ? '+' : '-'}${RupiahFormatter.format(trx.amount)} </span>
 
-            <button onclick="editTransaction(this, '${trx.id}')" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditTypeButton">Edit</button>
-            <button onclick="deleteTransaction(this, '${trx.id}')" class="tracker-transaction-item__btn btn-delete" data-testid="transactionItemDeleteButton">Hapus</button>
+            <button onclick="editTransaction(${trx.id})" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditTypeButton">Edit</button>
+            <button onclick="deleteTransaction(${trx.id})" class="tracker-transaction-item__btn btn-delete" data-testid="transactionItemDeleteButton">Hapus</button>
 
         </div>
     `;
@@ -186,16 +186,13 @@ transactionForm.addEventListener('submit', function(e) {
     
 
 
-
     localStorage.setItem('transaction', JSON.stringify(transactions));
 
     document.dispatchEvent(transactionUpdatedEvent);
     transactionForm.reset();
 });
 
-const editBtn = document.getElementById("editBtn");
 const SaveBtn = document.getElementById("saveBtn")
-
 
 document.addEventListener('DOMContentLoaded', function() {
     totalAmount();
@@ -237,7 +234,7 @@ function searchItem() {
  */
 
 
-function deleteTransaction(buttonElement, targetId) {
+function deleteTransaction(targetId) {
     transactions = transactions.filter(trx => trx.id !== targetId);
 
     localStorage.setItem('transaction', JSON.stringify(transactions));
@@ -254,7 +251,7 @@ function deleteTransaction(buttonElement, targetId) {
  */
 
 
-function editTransaction(buttonElement, targetId) {
+function editTransaction(targetId) {
     const transaction = transactions.find(trx => trx.id === targetId);
     if (!transaction) return;
 
