@@ -112,7 +112,7 @@ function renderUI (dataToRender = transactions) {
                 ${isIncome ? '+' : '-'}${RupiahFormatter.format(trx.amount)} </span>
 
             <button onclick="editTransaction(this, '${trx.id}')" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditTypeButton">Edit</button>
-            <button onclick="deleteTransaction(this, '${trx.id}')" class="tracker-transaction-item__btn btn-delete" data-test id="transactionItemDeleteButton">Hapus</button>
+            <button onclick="deleteTransaction(this, '${trx.id}')" class="tracker-transaction-item__btn btn-delete" data-testid="transactionItemDeleteButton">Hapus</button>
 
         </div>
     `;
