@@ -5,6 +5,9 @@
  * Tulis seluruh kode JavaScript kamu di sini.
  */
 
+import { renderUI } from "./uiRender.js";
+import { deleteTransaction, editTypeTransaction, editTransaction, updateTransaction, addTransaction } from "./transactionStore.js";
+import { transactions } from "./transactionStore.js";
 /**
  * ========================================================
  * Kriteria 1: Memanipulasi DOM untuk Form dan Daftar Transaksi
@@ -24,8 +27,11 @@
  */
 
 
-let transactions = JSON.parse(localStorage.getItem('transaction')) || [];
 let editID = null;
+
+export function setEditID(id) {
+    editID = id;
+}
 
 function generateuniqueID () {
     return +new Date();
@@ -81,61 +87,6 @@ const totalExpense = transactions
 }
 
 
-function renderUI (dataToRender = transactions) {
-
-    
-    incomeList.innerHTML = '';
-    expenseList.innerHTML = '';
-
-    dataToRender.forEach((trx) => {
-
-            const isIncome = trx.type === 'income';
-            const icon = isIncome ? '💰' : '💸';
-            const modifierClass = isIncome ? 'income' : 'expense';
-
-            const transactionItem = document.createElement('div');
-            transactionItem.classList.add('tracker-transaction-item')
-            transactionItem.setAttribute('data-testid', 'transactionItem')
-        
-            transactionItem.innerHTML = `
-        <div class="tracker-transaction-item__icon tracker-transaction-item__icon--${modifierClass}">
-            ${icon}
-        </div>
-        <div class="tracker-transaction-item__detail">
-            <h4 class="tracker-transaction-item__title" data-testid="transactionItemTitle">${trx.title}</h4>
-            <h3 class="tracker-transaction-item__date" data-testid="transactionItemDate">${trx.date}</h3>
-            <span class="tracker-transaction-item__date">ID: ${trx.id}</span>
-            <p data-testid="transactionItemType">Tipe: ${trx.type}</p>
-        </div>
-        <div class="tracker-transaction-item__right">
-            <span class="tracker-transaction-item__amount tracker-transaction-item__amount--${modifierClass}" data-testid="transactionItemAmount">
-                ${isIncome ? '+' : '-'}${RupiahFormatter.format(trx.amount)} </span>
-
-            <button onclick="editTransaction('${trx.id}')" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditItemButton">Edit</button>
-            <button onclick="editTypeTransaction('${trx.id}')" class="tracker-transaction-item__btn btn-edit" data-testid="transactionItemEditTypeButton">Ubah Tipe</button>
-            <button onclick="deleteTransaction('${trx.id}')" class="tracker-transaction-item__btn btn-delete" data-testid="transactionItemDeleteButton">Hapus</button>
-
-        </div>
-    `;
-
-        if (isIncome) {
-            incomeList.appendChild(transactionItem);
-        } else {
-            expenseList.appendChild(transactionItem);
-        }   
-    });    
-
-    if (dataToRender.filter(t => t.type === 'income').length === 0) {
-        incomeList.innerHTML = '<p style="text-align:center; color:#888;">Tidak ada data pemasukan</p>';
-    }
-    
-    if (dataToRender.filter(t => t.type === 'expense').length === 0) {
-        expenseList.innerHTML = '<p style="text-align:center; color:#888;">Tidak ada data pengeluaran</p>';
-    }
-
-
-};
-
 // TODO [Basic] Tambahkan event listener 'submit' pada form, panggil e.preventDefault() di dalamnya
 // TODO [Basic] Di dalam handler submit, ambil nilai input lalu tambahkan sebagai objek transaksi baru ke array
 /**
@@ -162,18 +113,20 @@ transactionForm.addEventListener('submit', function(e) {
         return;
     }
 
-    if (date.value === null) {
-        alert('Tanggal tidak boleh kosong');
-        return;
-    }
     if (editID !== null) {
-        transactions = transactions.map(trx => 
-            trx.id === editID ? 
-            {...trx, title: title.value, amount: Number(amount.value), date: date.value, type: incomeExpense.value }
-            : trx
+
+        updateTransaction(
+            editID,
+            title.value,
+            Number(amount.value),
+            date.value,
+            incomeExpense.value
         );
-        editID = null;
+
+        
+        setEditID(null)
         if (SaveBtn) SaveBtn.textContent = 'Simpan';
+
         } else {
             const newTransaction = {
                 id: String(generateuniqueID()),
@@ -182,14 +135,9 @@ transactionForm.addEventListener('submit', function(e) {
                 date: String(date.value),
                 type: incomeExpense.value
             };
-            transactions.push(newTransaction);
+            addTransaction(newTransaction);
         }
     
-
-
-    localStorage.setItem('transaction', JSON.stringify(transactions));
-
-    document.dispatchEvent(transactionUpdatedEvent);
     transactionForm.reset();
 });
 
@@ -234,12 +182,6 @@ function searchItem() {
  */
 
 
-function deleteTransaction(targetId) {
-    transactions = transactions.filter(trx => trx.id !== targetId);
-
-    localStorage.setItem('transaction', JSON.stringify(transactions));
-    document.dispatchEvent(transactionUpdatedEvent);
-}
 
 /**
  * TODO [Skilled]:
@@ -249,28 +191,6 @@ function deleteTransaction(targetId) {
  */
 
 
-function editTypeTransaction(targetId) {
-    const transaction = transactions.find(trx => trx.id === targetId);
-    if (!transaction) return;
-
-    transaction.type = transaction.type === "income" ? "expense" : "income";
-    localStorage.setItem('transaction', JSON.stringify(transactions));
-    document.dispatchEvent(transactionUpdatedEvent);
-}
-
-function editTransaction(targetId) {
-    const transaction = transactions.find(trx => trx.id === targetId);
-    if (!transaction) return;
-    
-    title.value = transaction.title;
-    amount.value = transaction.amount;
-    date.value = transaction.date;
-    incomeExpense.value = transaction.type;
-
-    editID = targetId;
-
-    if (saveBtn) SaveBtn.textContent = 'Simpan Perubahan';
-}
 
 
 
@@ -314,3 +234,5 @@ document.addEventListener('transaction:updated', function(e) {
  * Pastikan fitur pencarian berjalan dengan baik di semua kondisi:
  *  - Saat kolom pencarian dikosongkan, tampilkan kembali seluruh daftar transaksi
  */
+export { }
+export {transactions, incomeList, expenseList, RupiahFormatter, transactionUpdatedEvent}
